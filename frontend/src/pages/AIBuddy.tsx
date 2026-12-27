@@ -82,8 +82,9 @@ function AIBuddy({ onBack }: AIBuddyProps) {
         throw new Error("Please login again.");
       }
 
+      // Connect to Render backend
       const response = await fetch(
-        "https://placement-pro-backend-5zz0.onrender.com//api/ask",
+        "https://placement-pro-backend-5zz0.onrender.com/api/ask",
         {
           method: "POST",
           headers: {
@@ -96,17 +97,32 @@ function AIBuddy({ onBack }: AIBuddyProps) {
         }
       );
 
-      const data = await response.json();
+      // Safely read backend response
+      const responseText = await response.text();
+
+      let data: any;
+
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        console.error("Invalid backend response:", responseText);
+
+        throw new Error(
+          `Backend returned an invalid response (HTTP ${response.status}). Check the /api/ask route on Render.`
+        );
+      }
 
       if (!response.ok) {
-        throw new Error(data.error || "AI request failed.");
+        throw new Error(
+          data.error || data.message || "AI request failed."
+        );
       }
 
       if (!data.answer) {
         throw new Error("Gemini returned an empty answer.");
       }
 
-      // Get PDF source filenames from backend
+      // Get PDF source filenames
       const sources: string[] = Array.isArray(data.sources)
         ? data.sources
             .map((source: string | { fileName?: string }) =>
@@ -119,7 +135,7 @@ function AIBuddy({ onBack }: AIBuddyProps) {
             )
         : [];
 
-      // Display AI response and PDF sources
+      // Display AI response
       setMessages((prev) => [
         ...prev,
         {
