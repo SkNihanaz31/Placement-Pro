@@ -139,7 +139,7 @@ function MockInterview({ onBack }: MockInterviewProps) {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/mock-interview/question",
+        "https://placement-pro-backend-5zz0.onrender.com//api/mock-interview/question",
         {
           method: "POST",
           headers: {
@@ -254,7 +254,7 @@ function MockInterview({ onBack }: MockInterviewProps) {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/mock-interview/evaluate",
+        "https://placement-pro-backend-5zz0.onrender.com//api/mock-interview/evaluate",
         {
           method: "POST",
           headers: {

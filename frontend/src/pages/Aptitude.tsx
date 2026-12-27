@@ -27,7 +27,7 @@ type AptitudeProps = {
   onBack: () => void;
 };
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://placement-pro-backend-5zz0.onrender.com/";
 
 export default function Aptitude({ onBack }: AptitudeProps) {
   const [category, setCategory] = useState("Quantitative");

@@ -49,7 +49,7 @@ export default function PDFUploader({ onBack }: PDFUploaderProps) {
       formData.append("pdf", file);
 
       const response = await fetch(
-        "http://localhost:5000/api/documents/upload",
+        "https://placement-pro-backend-5zz0.onrender.com//api/documents/upload",
         {
           method: "POST",
           headers: {

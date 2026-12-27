@@ -83,7 +83,7 @@ function AIBuddy({ onBack }: AIBuddyProps) {
       }
 
       const response = await fetch(
-        "http://localhost:5000/api/ask",
+        "https://placement-pro-backend-5zz0.onrender.com//api/ask",
         {
           method: "POST",
           headers: {
