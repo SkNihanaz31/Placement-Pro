@@ -242,7 +242,7 @@ function HistoryRevision({ onBack }: Props) {
           ← Back to Dashboard
         </button>
 
-        <div className="bg-gradient-to-r from-blue-700 to-indigo-700 text-white p-7 rounded-2xl mb-7">
+        <div className="bg-linear-to-r from-blue-700 to-indigo-700 text-white p-7 rounded-2xl mb-7">
           <h1 className="text-3xl font-bold">History & Revision</h1>
           <p className="mt-2 text-blue-100">
             Review your previous practice, answers, code and AI feedback.
