@@ -18,8 +18,10 @@ export default function PDFUploader({ onBack }: PDFUploaderProps) {
       return;
     }
 
-    if (file.type !== "application/pdf" ||
-        !file.name.toLowerCase().endsWith(".pdf")) {
+    if (
+      file.type !== "application/pdf" ||
+      !file.name.toLowerCase().endsWith(".pdf")
+    ) {
       setError("Only PDF files are allowed.");
       return;
     }
@@ -34,41 +36,59 @@ export default function PDFUploader({ onBack }: PDFUploaderProps) {
     setError("");
 
     try {
+      // Get logged-in student's authentication token
       const {
         data: { session },
-        error: sessionError
+        error: sessionError,
       } = await supabase.auth.getSession();
 
-      if (sessionError) throw sessionError;
+      if (sessionError) {
+        throw sessionError;
+      }
 
       if (!session?.access_token) {
         throw new Error("Please login before uploading a PDF.");
       }
 
+      // Prepare PDF file for backend upload
       const formData = new FormData();
       formData.append("pdf", file);
 
+      // Send PDF to Placement Pro backend
       const response = await fetch(
-        "https://placement-pro-backend-5zz0.onrender.com//api/documents/upload",
+        "https://placement-pro-backend-5zz0.onrender.com/api/documents/upload",
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${session.access_token}`
+            Authorization: `Bearer ${session.access_token}`,
           },
-          body: formData
+          body: formData,
         }
       );
 
-      const result = await response.json();
+      // Safely read backend response
+      const result = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(result.error || "PDF upload failed.");
+        throw new Error(
+          result.error || result.message || "PDF upload failed."
+        );
       }
 
       setMessage(
         `PDF uploaded successfully! Total chunks: ${result.totalChunks}`
       );
+
       setFile(null);
+
+      // Clear selected file from the input
+      const fileInput = document.querySelector<HTMLInputElement>(
+        'input[type="file"]'
+      );
+
+      if (fileInput) {
+        fileInput.value = "";
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong."
@@ -80,7 +100,6 @@ export default function PDFUploader({ onBack }: PDFUploaderProps) {
 
   return (
     <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-6">
-
       <button
         onClick={onBack}
         className="mb-5 bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg font-semibold"
@@ -94,6 +113,8 @@ export default function PDFUploader({ onBack }: PDFUploaderProps) {
 
       <p className="text-gray-500 mb-5">
         Upload your placement preparation notes in PDF format.
+        AI Buddy can use the uploaded study material to answer
+        relevant questions.
       </p>
 
       <input

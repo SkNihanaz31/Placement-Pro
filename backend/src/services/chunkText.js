@@ -4,6 +4,11 @@ export function chunkText(text, chunkSize = 1000, overlap = 200) {
     return [];
   }
 
+  if (chunkSize <= 0 || overlap < 0 || overlap >= chunkSize) {
+    throw new Error("Invalid chunk size or overlap.");
+  }
+
+  // Clean unnecessary spaces and line breaks
   const cleanText = text.replace(/\s+/g, " ").trim();
 
   if (!cleanText) {
@@ -13,6 +18,7 @@ export function chunkText(text, chunkSize = 1000, overlap = 200) {
   const chunks = [];
   let start = 0;
 
+  // Divide text into smaller overlapping chunks
   while (start < cleanText.length) {
     const end = Math.min(start + chunkSize, cleanText.length);
 
