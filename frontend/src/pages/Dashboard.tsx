@@ -1,7 +1,8 @@
 
+import { useEffect, useState } from "react";
+import HistoryRevision from "./HistoryRevision";
 import PDFUploader from "./PDFUploader";
 import ResumeBuilder from "./ResumeBuilder";
-import { useEffect, useState } from "react";
 import AIBuddy from "./AIBuddy";
 import MockInterview from "./MockInterview";
 import Aptitude from "./Aptitude";
@@ -24,15 +25,15 @@ function Dashboard({ onLogout }: DashboardProps) {
   const [activeMenu, setActiveMenu] = useState("Dashboard");
   const [studentName, setStudentName] = useState("Student");
   const [loading, setLoading] = useState(true);
-
   const [logoutLoading, setLogoutLoading] = useState(false);
 
-  const [dashboardStats, setDashboardStats] = useState<DashboardStats>({
-    practiceQuestions: 0,
-    mockInterviews: 0,
-    skillsImproved: 0,
-    preparationScore: 0,
-  });
+  const [dashboardStats, setDashboardStats] =
+    useState<DashboardStats>({
+      practiceQuestions: 0,
+      mockInterviews: 0,
+      skillsImproved: 0,
+      preparationScore: 0,
+    });
 
   const [statsLoading, setStatsLoading] = useState(true);
 
@@ -101,23 +102,26 @@ function Dashboard({ onLogout }: DashboardProps) {
           throw new Error("Please login again.");
         }
 
-        const [aptitudeResult, codingResult, interviewResult] =
-          await Promise.all([
-            supabase
-              .from("aptitude_history")
-              .select("total_questions, score_percentage")
-              .eq("user_id", user.id),
+        const [
+          aptitudeResult,
+          codingResult,
+          interviewResult,
+        ] = await Promise.all([
+          supabase
+            .from("aptitude_history")
+            .select("total_questions, score_percentage")
+            .eq("user_id", user.id),
 
-            supabase
-              .from("coding_attempt_history")
-              .select("is_correct")
-              .eq("student_id", user.id),
+          supabase
+            .from("coding_attempt_history")
+            .select("is_correct")
+            .eq("student_id", user.id),
 
-            supabase
-              .from("interview_history")
-              .select("id")
-              .eq("user_id", user.id),
-          ]);
+          supabase
+            .from("interview_history")
+            .select("id")
+            .eq("user_id", user.id),
+        ]);
 
         if (aptitudeResult.error) throw aptitudeResult.error;
         if (codingResult.error) throw codingResult.error;
@@ -183,6 +187,7 @@ function Dashboard({ onLogout }: DashboardProps) {
     loadDashboardStats();
   }, []);
 
+  // Sidebar menu items
   const menuItems = [
     "Dashboard",
     "Aptitude",
@@ -192,8 +197,10 @@ function Dashboard({ onLogout }: DashboardProps) {
     "AI Buddy",
     "Progress",
     "PDF Upload",
+    "History & Revision",
   ];
 
+  // Dashboard feature cards
   const features = [
     {
       title: "Aptitude Preparation",
@@ -301,6 +308,15 @@ function Dashboard({ onLogout }: DashboardProps) {
     );
   }
 
+  // History & Revision Page
+  if (activeMenu === "History & Revision") {
+    return (
+      <HistoryRevision
+        onBack={() => setActiveMenu("Dashboard")}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 flex">
 
@@ -333,6 +349,7 @@ function Dashboard({ onLogout }: DashboardProps) {
               {item === "AI Buddy" && "🤖 "}
               {item === "Progress" && "📊 "}
               {item === "PDF Upload" && "📚 "}
+              {item === "History & Revision" && "📝 "}
               {item}
             </button>
           ))}

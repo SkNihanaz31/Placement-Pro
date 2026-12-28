@@ -27,7 +27,7 @@ type AptitudeProps = {
   onBack: () => void;
 };
 
-const API_URL = "https://placement-pro-backend-5zz0.onrender.com/";
+const API_URL = "https://placement-pro-backend-5zz0.onrender.com";
 
 export default function Aptitude({ onBack }: AptitudeProps) {
   const [category, setCategory] = useState("Quantitative");
@@ -79,21 +79,46 @@ export default function Aptitude({ onBack }: AptitudeProps) {
     setViewHistory(null);
 
     try {
-      const response = await fetch(
-        `${API_URL}/api/aptitude/questions`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            category,
-            difficulty
-          })
-        }
-      );
+     
+const response = await fetch(
+  `${API_URL}/api/aptitude/questions`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      category,
+      difficulty
+    })
+  }
+);
 
-      const data = await response.json();
+const responseText = await response.text();
+
+console.log("Aptitude API Status:", response.status);
+console.log("Aptitude API Response:", responseText);
+
+let data;
+
+try {
+  data = JSON.parse(responseText);
+} catch {
+  throw new Error(
+    `Backend returned HTML instead of JSON. Status: ${response.status}. Check API URL and backend route.`
+  );
+}
+
+if (!response.ok) {
+  throw new Error(data.error || "Question generation failed");
+}
+
+if (!Array.isArray(data.questions) || data.questions.length !== 5) {
+  throw new Error("AI did not return 5 valid questions.");
+}
+
+setQuestions(data.questions);
+
 
       if (!response.ok) {
         throw new Error(data.error || "Question generation failed");

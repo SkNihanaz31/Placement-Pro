@@ -44,7 +44,7 @@ type CodingAttempt = {
   created_at: string;
 };
 
-const API_URL = "https://placement-pro-backend-5zz0.onrender.com/";
+const API_URL =  "https://placement-pro-backend-5zz0.onrender.com";
 
 export default function CodingPractice({ onBack }: CodingPracticeProps) {
   const [questions, setQuestions] = useState<Question[]>([]);

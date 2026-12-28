@@ -13,13 +13,12 @@ export async function generateEmbedding(text) {
       throw new Error("Text is required to generate an embedding.");
     }
 
-    // Generate embedding using Google Gemini API
     const response = await axios.post(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key=${apiKey}`,
       {
         model: "models/gemini-embedding-001",
         content: {
-          parts: [{ text: text }]
+          parts: [{ text: text.trim() }]
         },
         outputDimensionality: 768
       },
@@ -32,8 +31,10 @@ export async function generateEmbedding(text) {
 
     const embedding = response.data?.embedding?.values;
 
-    if (!embedding || !Array.isArray(embedding)) {
-      throw new Error("Gemini did not return valid embedding values.");
+    if (!Array.isArray(embedding) || embedding.length !== 768) {
+      throw new Error(
+        `Invalid embedding dimension. Expected 768, received ${embedding?.length ?? 0}.`
+      );
     }
 
     return embedding;
